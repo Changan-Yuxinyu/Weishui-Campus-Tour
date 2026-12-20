@@ -593,6 +593,7 @@ h3,.sub { display:flex; align-items:center; justify-content:space-between; font-
 #authorToggle {
   gap:5px;font-size:12px;font-weight:600;letter-spacing:.02em;
   padding:0 12px 0 10px;color:#ffdfaa;border-color:#ffdc9f78;
+  transition-property:transform,box-shadow;
 }
 #authorToggle svg {width:16px;height:16px}
 #authorToggle[aria-expanded="true"] {
@@ -618,24 +619,63 @@ h3,.sub { display:flex; align-items:center; justify-content:space-between; font-
 @media (max-height:540px) and (orientation:landscape) {
   #hud[data-flight] #authorPanel {top:calc(var(--top) + 99px)}
 }
-@media (max-height:355px) and (orientation:landscape) {
-  #hud[data-flight] #authorPanel {top:calc(var(--top) + 99px);--credit-height:29px}
-  #hud[data-flight] #authorItems {gap:3px}
-  #hud[data-flight] .byline-note {font-size:10px;padding:2px 6px;line-height:1.35}
-}
 /* Small phones keep clear of the height and FPS readouts. */
 @media (orientation:portrait) and (max-width:357px) {
   #hud[data-flight] #authorPanel {top:calc(var(--top) + 127px)}
   #hud[data-flight]:has(#frameMeter:not([hidden])) #authorPanel {top:calc(var(--top) + 151px)}
 }
-/* A very short landscape viewport has no space above the left thumb. */
-@media (orientation:landscape) and (min-width:525px) and (max-height:338px) {
-  #hud[data-flight] #caption {max-width:min(30vw,calc(100vw - 390px - var(--handL) - var(--handR)))}
-  #hud[data-flight] #authorPanel {
-    top:calc(var(--top) + 51px);left:calc(var(--handL) + min(30vw,100vw - 390px - var(--handL) - var(--handR)) + 10px);
-    max-width:min(305px,100vw - 118px - var(--handL) - var(--handR) - min(30vw,100vw - 390px - var(--handL) - var(--handR)));
+/* Fit below the tools even when the browser bars consume part of a phone screen. */
+@media (orientation:landscape) and (max-height:370px) {
+  #hud:not([data-keys]) #authorPanel {
+    --credit-height:32px;
+    width:max-content;
+    top:calc(var(--top) + 51px);
+    left:auto;
+    right:var(--credit-end);
   }
-  #hud[data-flight] .byline-note {font-size:10px;line-height:1.3}
+  #hud {
+    --credit-end:calc(var(--handR, var(--right)) + 96px);
+    --credit-space:314px;
+  }
+  #hud:has(#authorItems[hidden]) {--credit-space:120px}
+  #hud[data-flight] #caption {
+    max-width:calc(100% - var(--handL) - var(--credit-end) - var(--credit-space) - 8px);
+  }
+  #hud:not([data-keys]) #authorItems {
+    display:grid;
+    grid-template-columns:132px 88px 84px;
+    gap:4px 5px;
+  }
+  #hud:not([data-keys]) #authorItems a {justify-content:center;width:100%;padding:0 7px;gap:4px;letter-spacing:0}
+  #hud:not([data-keys]) #authorItems :is(.github-link span,.reel-arrow) {display:none}
+  #hud:not([data-keys]) #authorItems .byline-note {
+    grid-area:2 / 1 / auto / -1;
+    width:100%;
+    font-size:10px;
+    padding:3px 5px;
+    line-height:1.35;
+  }
+  #hud:not([data-keys]) #authorToggle[aria-expanded="true"] {
+    left:auto;
+    right:0;
+    width:84px;
+    padding:0 5px;
+  }
+}
+@media (orientation:landscape) and (max-height:245px) {
+  #hud:not([data-keys]) #authorPanel {--credit-height:28px;top:calc(var(--top) + 48px)}
+  #hud:not([data-keys]) #authorItems {row-gap:2px}
+  #hud:not([data-keys]) #authorItems .byline-note {padding:1px 5px}
+}
+@media (orientation:landscape) and (max-height:245px) and (min-width:610px) {
+  #hud[data-flight] {--credit-end:calc(var(--handR) + 158px)}
+}
+@media (orientation:landscape) and (max-width:539px) and (max-height:370px) {
+  #hud[data-flight] #authorItems {grid-template-columns:118px 67px 62px}
+  #hud[data-flight] #authorItems a {padding:0 2px;gap:2px}
+  #hud[data-flight] #authorToggle[aria-expanded="true"] {width:62px;padding:0}
+  #hud[data-flight] #authorToggle[aria-expanded="true"] i {display:none}
+  #hud[data-flight]:has(#authorItems:not([hidden])) {--credit-space:257px}
 }
 /* Side by side with the keyboard guide on small desktop windows. */
 @media (min-width:555px) and (max-width:845px) and (max-height:540px) {
@@ -732,6 +772,72 @@ dialog a.reel:focus-visible{outline:3px solid #ffda97;outline-offset:-3px}
 #graphicsLabel {color:var(--accent);font:550 11px/1.45 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:.02em;text-align:right;overflow-wrap:anywhere}
 #graphicsLabel.software {color:#9c5422}
 #settings #frameDetail {margin:0 0 7px;padding:0 2px;color:var(--muted);font-size:12px;line-height:1.55;font-variant-numeric:tabular-nums}
+
+/* Screen controls remain accessible without opening the settings sheet. */
+#fullScreenButton[aria-pressed="false"] [data-icon="shrink"],
+#fullScreenButton[aria-pressed="true"] [data-icon="expand"] {display:none}
+#rotateScreen {width:auto;gap:3px;padding:0 9px;font-size:12px;color:#ffe1aa}
+#rotateScreen span {display:inline}
+#rotateScreen[aria-pressed="true"] svg {transform:rotate(-90deg)}
+@media (max-width:940px) {
+  header .tools button span,header .tools kbd,header .tools .sep {display:none}
+  header .tools button {width:38px;padding:0}
+}
+@media (max-width:650px) {
+  header .brand small {display:none}
+  header .brand b {font-size:15px;letter-spacing:.04em}
+  header .brand-icon {width:29px;height:29px}
+  header .tools button {width:36px}
+}
+@media (max-width:526px) {
+  header .tools button {width:34px}
+  header .brand-icon {display:none}
+  header .brand b {flex-direction:column;gap:2px;font-size:14px;line-height:1.2;letter-spacing:.1em}
+  header .brand b i {display:none}
+}
+@media (max-width:398px) {
+  header nav {gap:4px}
+  header .tools button {width:32px}
+  #rotateScreen {padding:0 6px}
+}
+@media (max-width:365px) {
+  header .tools button {width:30px}
+  #rotateScreen {padding:0 4px}
+  header .brand b {font-size:13px;letter-spacing:.03em}
+}
+@media (max-width:345px) {
+  #rotateScreen {width:32px;padding:0}
+  #rotateScreen i {display:none}
+}
+@media (orientation:landscape) and (max-height:540px) {
+  header .tools {padding:1px}
+  header .brand-icon {height:35px}
+  #hud[data-flight] header .tools button {min-width:36px}
+  #hud[data-flight] header nav .small-tools button {padding:0}
+  #hud[data-flight] header #rotateScreen {padding:0 7px}
+}
+@media (orientation:landscape) and (max-height:540px) and (max-width:615px) {
+  header .brand-icon {display:none}
+  #hud[data-flight] header .tools button {min-width:32px;width:33px}
+  #hud[data-flight] header #rotateScreen {width:auto}
+}
+
+@media (orientation:landscape) and (max-height:245px) {
+  #hud[data-flight] #compass {width:32px;height:32px}
+  #hud[data-flight] {--thumb:76px;--handY:max(30px,env(safe-area-inset-bottom))}
+}
+@media (orientation:portrait) and (max-width:304px) {
+  :root {--edge:7px}
+  header .brand-icon {display:block;width:24px}
+  header .brand>span {display:none}
+  header .tools button,#rotateScreen {width:27px}
+  #hud[data-flight] {--thumb:68px;--handL:9px;--handR:9px}
+  #hud[data-flight] #dock button {font-size:0;gap:0;padding:0 11px}
+  #authorPanel {--credit-width:151px}
+  #authorItems a {gap:4px}
+  #authorItems .github-link .reel-arrow,#authorToggle[aria-expanded=true] i {display:none}
+  #authorToggle {padding:0 7px}
+}
 </style>
 </head>
 <body><style>
@@ -770,6 +876,8 @@ dialog a.reel:focus-visible{outline:3px solid #ffda97;outline-offset:-3px}
         <button data-do="settings" title="校园活动、光照与画质" aria-label="校园活动、光照与画质" aria-haspopup="dialog"><i data-icon="sun" id="lightIcon"></i></button>
         <button data-do="help" title="操作说明（?）" aria-label="操作说明" aria-haspopup="dialog"><i data-icon="help"></i></button>
         <button data-do="hide" title="隐藏界面（H）" aria-label="隐藏界面"><i data-icon="hide"></i></button>
+        <button type="button" id="rotateScreen" title="切换横屏" aria-label="切换横屏" hidden><i data-icon="rotatePhone"></i><span>横屏</span></button>
+        <button type="button" id="fullScreenButton" title="全屏显示" aria-label="全屏显示"><i data-icon="expand"></i><i data-icon="shrink"></i></button>
       </div>
     </nav>
   </header>
@@ -940,6 +1048,7 @@ dialog a.reel:focus-visible{outline:3px solid #ffda97;outline-offset:-3px}
     <h3>控制视角</h3>
     <p>点原作者右边的「一键隐藏」可收起署名、备注和 GitHub 链接。点「显示作者信息」即可恢复。</p>
     <p>环绕时拖动可旋转，右键或双指拖动可平移。滚动或双指捏合可调节远近。飞行时拖动画面看四周。</p>
+    <p>手机竖握时，点右上角「横屏」后向左横握手机，点「竖屏」可恢复。四角展开图标用于切换全屏。</p>
     <p>手机打开后即可飞行。左摇杆控制移动，右摇杆控制视角。轻推慢移，推到底加速。点按「上升」或「下降」微调高度，按住连续升降，可和两个摇杆同时使用。点「环绕」切换到绕楼查看。</p>
     <p>转动时若有条纹，点右上角的光照图标，在「抗锯齿」中选「细线增强」。开启「显示漫游帧率」后，移动时显示最近一段的帧率，静止时保留上次读数。</p>
     <p>电脑上按 W、A、S、D 或升降键会直接进入飞行。右上角「画面设置」可开关按键提示。按 H 可隐藏或恢复整个界面。</p>
@@ -1740,6 +1849,121 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
 </script>
 <script>
+// Shared by both standalone tours. The canvas and pointer coordinates use CSS pixels.
+window.createTourDisplay = function (notify) {
+  const root = document.documentElement;
+  const rotate = document.getElementById('rotateScreen');
+  const fullscreen = document.getElementById('fullScreenButton');
+  const settings = document.querySelector('#settings [data-do="fullscreen"]');
+  const style = document.querySelector('head style');
+  const normalCSS = style.textContent;
+  const touch = matchMedia('(pointer: coarse)');
+  let rotated = false;
+  let landscape = false;
+  let locked = false;
+  let rotatedCSS;
+
+  // Some mobile browsers keep the viewport in portrait even in fullscreen.
+  // Swap only viewport units, media conditions and inset names in our own theme.
+  function landscapeCSS(css) {
+    const opposite = {width:'height', height:'width', landscape:'portrait', portrait:'landscape'};
+    const edges = {top:'right', right:'bottom', bottom:'left', left:'top'};
+    return css
+      .replace(/@media[^{]+/g, condition => condition.replace(/width|height|portrait|landscape/g, word => opposite[word]))
+      .replace(/(\d)(d?v)(w|h)\b/g, (_, n, prefix, axis) => n + prefix + (axis==='w'?'h':'w'))
+      .replace(/safe-area-inset-(top|right|bottom|left)/g, (_, edge) => 'safe-area-inset-' + edges[edge]) + `
+      body {width:100vh;width:100dvh;height:100vw;height:100dvw;
+        transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}
+      /* Modal dialogs live in the browser top layer, outside the body transform. */
+      body dialog[open]:modal {position:fixed;inset:50% auto auto 50%;margin:0;
+        transform:translate(-50%,-50%) rotate(90deg);animation:none;
+        max-height:calc(100vw - 24px);max-width:calc(100dvh - 24px)}
+      body #directory[open]:modal,body #settings[open]:modal {inset:50% auto auto 50%;margin:0}
+      body #directory[open]:modal {height:min(708px,calc(100vw - 24px))}
+    `;
+  }
+  function setName(button, text) {
+    button.title = text;
+    button.setAttribute('aria-label', text);
+  }
+  function syncLayout() {
+    const portrait = innerHeight >= innerWidth;
+    const turn = landscape && portrait;
+    if (rotated !== turn) {
+      rotated = turn;
+      if (rotated && !rotatedCSS) rotatedCSS = landscapeCSS(normalCSS);
+      style.textContent = rotated ? rotatedCSS : normalCSS;
+    }
+    rotate.hidden = !landscape && (!portrait || !(touch.matches || navigator.maxTouchPoints));
+    const auto = landscape && !portrait;
+    setName(rotate, auto ? '恢复自动旋转' : landscape ? '恢复竖屏' : '切换横屏');
+    rotate.querySelector('span').textContent = auto ? '自动' : landscape ? '竖屏' : '横屏';
+    rotate.setAttribute('aria-pressed', String(landscape));
+  }
+  function isFull() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+  function releaseLock() {
+    if (locked) {
+      locked = false;
+      screen.orientation?.unlock?.();
+    }
+  }
+  function syncFullscreen() {
+    const active = isFull();
+    if (!active) releaseLock();
+    const label = active ? '退出全屏' : '全屏显示';
+    setName(fullscreen, label);
+    fullscreen.setAttribute('aria-pressed', String(active));
+    if (settings) settings.querySelector('span').textContent = label;
+  }
+  async function toggleFullscreen() {
+    try {
+      if (isFull()) {
+        await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      } else {
+        await (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+      }
+      syncFullscreen();
+    } catch {
+      notify('此浏览器暂不支持网页全屏');
+    }
+  }
+  rotate.addEventListener('click', async () => {
+    landscape = !landscape;
+    if (!landscape) releaseLock();
+    syncLayout();
+    window.dispatchEvent(new Event('resize'));
+    if (landscape && isFull() && screen.orientation?.lock) {
+      try {
+        await screen.orientation.lock('landscape');
+        locked = true;
+        if (!landscape || !isFull()) releaseLock();
+      } catch { /* The rotated viewport already provides the landscape controls. */ }
+    }
+  });
+  fullscreen.addEventListener('click', toggleFullscreen);
+  settings?.addEventListener('click', toggleFullscreen);
+  document.addEventListener('fullscreenchange', syncFullscreen);
+  document.addEventListener('webkitfullscreenchange', syncFullscreen);
+  window.addEventListener('resize', syncLayout);
+  touch.addEventListener?.('change', syncLayout);
+  syncLayout();
+  syncFullscreen();
+
+  function pointer(event) {
+    return rotated ? {x:event.clientY, y:innerWidth-event.clientX} : {x:event.clientX,y:event.clientY};
+  }
+  function bounds(element) {
+    const box = element.getBoundingClientRect();
+    if (!rotated) return box;
+    return {left:box.top, top:innerWidth-box.right, width:box.height, height:box.width};
+  }
+  return {pointer, bounds};
+};
+
+</script>
+<script>
 /* Camera and navigation for the offline Weishui tour. Metres, +Y along the
    campus axis, +Z up. The renderer owns canvas resolution and scene geometry. */
 (() => {
@@ -1766,6 +1990,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     fall:'M5 18.8h14M5.5 9l6.5 6.5L18.5 9M12 15V4',
     north:'M12 2l8 19-8-4-8 4zM12 2v15',
     fit:'M3 8V3h5M16 3h5v5M3 16v5h5m8 0h5v-5M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+    rotatePhone:'M4 7h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2ZM18.5 12v3M7 4h6l-2-2M13 4l-2 2',
+    shrink:'M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6',
     expand:'M3 9V3h6M15 3h6v6M3 15v6h6m6 0h6v-6',
     eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7ZM15.3 12a3.3 3.3 0 1 1-6.6 0 3.3 3.3 0 0 1 6.6 0Z',
     arrow:'M4 12h16m-7-7 7 7-7 7',
@@ -2034,6 +2260,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const stick = {x:0,y:0,z:0,id:null}, look = {x:0,y:0,id:null};
     const liftContacts = new Map();
     const coarse = () => touch.matches || navigator.maxTouchPoints > 0 && (innerWidth < 980 || matchMedia('(hover:none)').matches);
+    const display = window.createTourDisplay(message => {
+      dismiss();
+      toast(message);
+    });
     const preferFly = () => query.get('mode')==='fly' || (coarse() && query.get('mode')!=='orbit');
     // #view is fixed to the viewport. Cache CSS pixels so a pointer event or
     // a camera tick never has to flush style for the previous HUD update.
@@ -2979,10 +3209,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       labelLayer.hidden=!labelsOn || current.inside || !!route || quiet;
       if (labelLayer.hidden) return;
       const obstacles=[];
-      for (const name of ['location','control','bearing','caption','actions','pad','altitude','lookPad']) {
+      for (const name of ['location','control','bearing','caption','actions','pad','altitude','lookPad','authorPanel']) {
         if (!$(name).getClientRects().length) continue;
-        const b=$(name).getBoundingClientRect();
-        obstacles.push({x:b.x-8,y:b.y-8,w:b.width+16,h:b.height+16});
+        const b=display.bounds($(name));
+        obstacles.push({x:b.left-8,y:b.top-8,w:b.width+16,h:b.height+16});
       }
       const projected=sites.filter(s=>s!==current.site && (s.primary || common.includes(s.id) || s.group==='湖园' || s.group==='运动空间' || s.id==='BC'))
         .map(s=>({s,p:vec(s.x,s.y,s.height+1).project(camera),priority:common.includes(s.id) ? 1 : 0}))
@@ -3145,8 +3375,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const center=([a,b])=>[(a.x+b.x)/2,(a.y+b.y)/2];
     const gap=([a,b])=>Math.max(1,Math.hypot(a.x-b.x,a.y-b.y));
     function point(event,el) {
-      if (el===canvas) return {x:event.clientX,y:event.clientY};
-      const r=el.getBoundingClientRect();return {x:event.clientX-r.left,y:event.clientY-r.top};
+      const p=display.pointer(event);
+      if (el===canvas) return p;
+      const r=display.bounds(el);
+      return {x:p.x-r.left,y:p.y-r.top};
     }
     function press(event,el,points) {
       const p=point(event,el);
@@ -3213,7 +3445,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
     function hover(e) {
       if (quiet || current.inside || route || travel || e.pointerType!=='mouse') return;
-      const x=e.clientX,y=e.clientY,{site}=cast(x,y);
+      const {x,y}=display.pointer(e),{site}=cast(x,y);
       const hand=site?'link':'';
       if (canvas.dataset.hand!==hand) canvas.dataset.hand=hand;
       if (!site) { if (!$('hover').hidden) $('hover').hidden=true; return; }
@@ -3296,7 +3528,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     for (const [el,knob,axis] of thumbs){
       function deflect(e){
         if(axis.id!==e.pointerId)return;
-        const dx=(e.clientX-axis.cx)/axis.rad,dy=(axis.cy-e.clientY)/axis.rad;
+        const p=display.pointer(e);
+        const dx=(p.x-axis.cx)/axis.rad,dy=(axis.cy-p.y)/axis.rad;
         const r=Math.hypot(dx,dy);
         const fraction=clamp((r-.112)/.888,0,1);
         const weight=fraction*(.35+.65*fraction)/Math.max(.0001,r);
@@ -3307,7 +3540,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
       el.addEventListener('pointerdown',e=>{
         if (axis.id!==null || !engage(e,el))return;
-        const box=el.getBoundingClientRect();
+        const box=display.bounds(el);
         axis.id=e.pointerId;axis.cx=box.left+box.width*.5;axis.cy=box.top+box.height*.5;
         axis.radius=box.width*.276;axis.rad=box.width*.398;
         el.setAttribute('data-held','');deflect(e);
@@ -3376,9 +3609,6 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       $('lightIcon').innerHTML=svg({day:'sun',sunset:'sunset',dusk:'moon',night:'stars'}[light]);
       const labels=document.querySelector('[data-do="labels"]');
       labels.setAttribute('aria-pressed',String(labelsOn));
-      const fs=document.querySelector('[data-do="fullscreen"]');
-      fs.hidden=!document.fullscreenEnabled;
-      fs.lastElementChild.textContent=document.fullscreenElement ? '退出全屏' : '全屏显示';
     }
     function toggleLabels() {
       labelsOn=!labelsOn; syncSettings();invalidate();
@@ -3392,12 +3622,6 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (time && ['day','sunset','dusk','night'].includes(time)) { light=time; setTime?.(time); }
       if (detail && ['normal','high','low'].includes(detail)) { quality=detail; setQuality?.(detail); }
       syncSettings();invalidate();
-    }
-    async function fullScreen() {
-      try {
-        if (document.fullscreenElement) await document.exitFullscreen();
-        else await document.documentElement.requestFullscreen();
-      } catch { dismiss();toast('当前浏览器无法切换全屏'); }
     }
     function reset() {
       navigate({...current},{animate:false});
@@ -3449,7 +3673,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       help:()=>openPanel('help'), directory, spaces, siteViews, campusViews, info:moreInfo,
       map:()=>openPanel('map'),near:()=>zoomMap(1.52),far:()=>zoomMap(1/1.52),fit:initMap,
       rate:()=>{meterOn=!meterOn;resetCount();syncSettings();invalidate();},
-      credits:toggleCredits, keyboard:toggleKeys, fullscreen:fullScreen, labels:toggleLabels, hide:toggleHud,
+      credits:toggleCredits, keyboard:toggleKeys, labels:toggleLabels, hide:toggleHud,
       stairs:()=>go(current.site.id,{focus:'stairs'}),market:()=>go(current.site.id,{focus:'market'}),
       inside:()=>go(current.site.id,{inside:true}),outside:()=>go(current.site.id),
       previous:()=>nextRoom(-1), next:()=>nextRoom(1), reverse:reverseView, reset,
@@ -3490,7 +3714,6 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         e.preventDefault();selectResult(e.code==='ArrowUp' ? -1 : 1,e.code==='Enter',e.shiftKey);
       }
     });
-    document.addEventListener('fullscreenchange',syncSettings);
     const movement=['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE'];
     const hotkeys={
       Slash:directory,KeyM:commands.map, KeyG:commands.overhead, Home:commands.home, KeyH:toggleHud,
@@ -3528,7 +3751,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     window.addEventListener('resize',()=>{
       measureView();
       showKeys();
-      if (stick.id!==null || look.id!==null || liftContacts.size) releaseThumbs();
+      clearInputs();
+      mapState?.points.clear();
       if (dialog===$('map')) initMap();
       if(current.site?.id==='GEAST'&&current.focus&&!manualPose){
         current.initial=buildingScene(current.site,current.focus).initial;
